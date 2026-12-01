@@ -16,10 +16,10 @@ struct ThemesView: View {
             ScrollView {
                 HStack {
                     Text("🦴 \(store.bones)")
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .font(.pup(18, .heavy))
                         .foregroundStyle(Palette.ink)
                     Spacer()
-                    Text("Bones").font(.system(size: 13, weight: .semibold, design: .rounded))
+                    Text("Bones").font(.pup(13, .semibold))
                         .foregroundStyle(Palette.inkSoft)
                 }
                 .pupCard().padding(.horizontal, 20).padding(.top, 12)
@@ -43,7 +43,7 @@ struct ThemesView: View {
         let eventLocked = (theme.eventPassId != nil || theme.challengeId != nil) && !owned
         VStack(spacing: 10) {
             swatch(theme)
-            Text(theme.name).font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink)
+            Text(theme.name).font(.pup(15, .heavy)).foregroundStyle(Palette.ink)
             actionButton(theme, owned: owned, selected: selected, eventLocked: eventLocked)
         }
         .padding(12)
@@ -53,13 +53,12 @@ struct ThemesView: View {
         .shadow(color: .black.opacity(0.04), radius: 5, y: 2)
     }
 
+    /// 4.0: a real mini board in the theme (4x4, four regions) with pups placed
+    /// and the theme's event costume on, instead of flat colour swatches.
     private func swatch(_ theme: BoardTheme) -> some View {
-        let cols = Array(repeating: GridItem(.flexible(), spacing: 3), count: 3)
-        return LazyVGrid(columns: cols, spacing: 3) {
-            ForEach(0..<9, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 4).fill(theme.color(i)).frame(height: 22)
-            }
-        }
+        ThemeBoardPreview(colors: (0..<4).map { theme.color($0) },
+                          costume: ThemeCatalog.costumeId(for: theme.id))
+            .aspectRatio(1, contentMode: .fit)
     }
 
     @ViewBuilder
@@ -74,19 +73,70 @@ struct ThemesView: View {
         } else {
             Button {
                 if store.buyTheme(theme) { haptics.unlock(); store.selectTheme(theme.id) } else { haptics.select() }
-            } label: { label("\(theme.priceBones) 🦴", bg: Palette.accent, fg: .white) }
+            } label: {
+                // 4.0: an unaffordable price stays readable (ink on white) instead of a washed-out orange pill
+                if store.bones < theme.priceBones {
+                    label("\(theme.priceBones) 🦴", bg: Palette.card, fg: Palette.inkSoft, bordered: true)
+                } else {
+                    label("\(theme.priceBones) 🦴", bg: Palette.accent, fg: .white)
+                }
+            }
                 .buttonStyle(.plain)
                 .disabled(store.bones < theme.priceBones)
-                .opacity(store.bones < theme.priceBones ? 0.5 : 1)
         }
     }
 
     private func label(_ t: String, bg: Color, fg: Color, bordered: Bool = false) -> some View {
         Text(t)
-            .font(.system(size: 13, weight: .heavy, design: .rounded))
+            .font(.pup(13, .heavy))
             .foregroundStyle(fg)
             .frame(maxWidth: .infinity).padding(.vertical, 9)
             .background(bg, in: Capsule())
             .overlay(bordered ? Capsule().stroke(Palette.line, lineWidth: 1) : nil)
+    }
+}
+
+/// A tiny solved 4x4 board in a theme's colours: quadrant regions, one pup in each,
+/// wearing the theme's costume (if any), in the 4.0 wooden frame.
+struct ThemeBoardPreview: View {
+    let colors: [Color]
+    let costume: String?
+
+    private static let regionOf = [0, 0, 1, 1,
+                                   0, 0, 1, 1,
+                                   2, 2, 3, 3,
+                                   2, 2, 3, 3]
+    private static let pups: Set<Int> = [1, 7, 8, 14]   // one per row, column and region, none touching
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height) - 12
+            let cell = side / 4
+            ZStack(alignment: .topLeading) {
+                ForEach(0..<16, id: \.self) { i in
+                    let region = Self.regionOf[i]
+                    ZStack {
+                        Rectangle().fill(colors[region % max(1, colors.count)])
+                            .overlay(LinearGradient(colors: [.white.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom))
+                        if Self.pups.contains(i) {
+                            BreedTokenView(breed: BreedCatalog.breed(forRegion: region), costume: costume)
+                                .padding(cell * 0.06)
+                        }
+                    }
+                    .frame(width: cell, height: cell)
+                    .position(x: cell * CGFloat(i % 4) + cell / 2, y: cell * CGFloat(i / 4) + cell / 2)
+                }
+                Path { p in
+                    p.move(to: CGPoint(x: side / 2, y: 0)); p.addLine(to: CGPoint(x: side / 2, y: side))
+                    p.move(to: CGPoint(x: 0, y: side / 2)); p.addLine(to: CGPoint(x: side, y: side / 2))
+                }
+                .stroke(Palette.lineBold, lineWidth: 2.5)
+            }
+            .frame(width: side, height: side)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .padding(6)
+            .background(WoodFrame(radius: 12))
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
     }
 }

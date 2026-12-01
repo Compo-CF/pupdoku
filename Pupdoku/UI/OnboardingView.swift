@@ -24,10 +24,10 @@ struct OnboardingView: View {
                         Spacer()
                         Text(pages[i].emoji).font(.system(size: 90))
                         Text(pages[i].title)
-                            .font(.system(size: 28, weight: .black, design: .rounded))
+                            .font(.pup(28, .black))
                             .multilineTextAlignment(.center).foregroundStyle(Palette.ink)
                         Text(pages[i].body)
-                            .font(.system(size: 16, weight: .medium, design: .rounded))
+                            .font(.pup(16, .medium))
                             .multilineTextAlignment(.center).foregroundStyle(Palette.inkSoft)
                             .padding(.horizontal, 36)
                         Spacer()
@@ -39,7 +39,7 @@ struct OnboardingView: View {
 
             Button(action: advance) {
                 Text(page < pages.count - 1 ? "Next" : "Let's Play!")
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
+                    .font(.pup(18, .heavy))
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
                     .background(Palette.accent, in: Capsule()).foregroundStyle(.white)
             }

@@ -1,0 +1,68 @@
+name: shots
+# Real App Store screenshots + release-ad footage from a simulator (4.0+).
+#   gh workflow run shots.yml -R Compo-CF/pupdoku --ref <branch>
+# The app's DemoMode (launch argument `-demo <mode>`) drives each screen; see Pupdoku/App/DemoMode.swift.
+# Artifact "shots": 6.9" PNGs (1320x2868 on an iPhone Pro Max sim) + play.mp4 (autoplay solve -> win).
+on:
+  workflow_dispatch:
+  push:
+    branches: [v4-glowup]   # dispatch needs the file on master; until 4.0 merges, pushes here run it
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          X="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          [ -n "$X" ] || X="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Build for simulator
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --quiet
+          xcodebuild build -project Pupdoku.xcodeproj -scheme Pupdoku -configuration Debug \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath build/dd \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -40; tail -30 build.log; exit 1; }
+      - name: Capture
+        run: |
+          set -x
+          APP="build/dd/Build/Products/Debug-iphonesimulator/Pupdoku.app"
+          ID="com.centricfiber.pupdoku"
+          DEV="$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+ Pro Max' | tail -1 | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')"
+          [ -n "$DEV" ] || { xcrun simctl list devices available; exit 1; }
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$DEV" "$APP"
+          mkdir -p out
+          shot () {  # mode, wait seconds, file
+            xcrun simctl terminate "$DEV" "$ID" 2>/dev/null || true
+            xcrun simctl launch "$DEV" "$ID" -demo "$1"
+            sleep "$2"
+            xcrun simctl io "$DEV" screenshot "out/$3.png"
+          }
+          # first launch warms up fonts/assets and Game Center
+          xcrun simctl launch "$DEV" "$ID" -demo home; sleep 8
+          shot home 5 0_home
+          shot board 9 1_board
+          shot clash 7 2_clash
+          shot picker 5 3_picker
+          shot win 12 4_win
+          shot themes 5 5_themes
+          # release-ad footage: an autoplayed solve ending on the win scene
+          xcrun simctl terminate "$DEV" "$ID" 2>/dev/null || true
+          xcrun simctl io "$DEV" recordVideo --codec=h264 --force out/play.mp4 &
+          REC=$!
+          sleep 2
+          xcrun simctl launch "$DEV" "$ID" -demo play
+          sleep 34
+          kill -INT $REC; wait $REC || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: out

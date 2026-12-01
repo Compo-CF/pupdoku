@@ -63,7 +63,7 @@ struct PupdokuApp: App {
                     // onboarding on an older build. New installs get it in
                     // OnboardingView.finish(). Delay so no modal is presenting.
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
-                    await requestTrackingPermissionIfNeeded()
+                    if !DemoMode.isOn { await requestTrackingPermissionIfNeeded() }
                     // v3.2 — pull the latest studio shelf catalog once the UI has settled.
                     await studioShelf.refresh()
                 }

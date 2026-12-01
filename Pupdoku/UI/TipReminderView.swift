@@ -13,10 +13,10 @@ struct TipReminderView: View {
             Spacer()
             Text("🐶💛").font(.system(size: 64))
             Text("Enjoying Pupdoku?")
-                .font(.system(size: 26, weight: .black, design: .rounded)).foregroundStyle(Palette.ink)
+                .font(.pup(26, .black)).foregroundStyle(Palette.ink)
             Text("It's built by a tiny team and free to play. If it's brightened your day, a small tip helps keep the puppies coming — no pressure at all.")
                 .multilineTextAlignment(.center)
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(.pup(15, .medium))
                 .foregroundStyle(Palette.inkSoft)
                 .padding(.horizontal, 32)
             Spacer()
@@ -29,9 +29,9 @@ struct TipReminderView: View {
                         }
                     } label: {
                         HStack {
-                            Text(product.displayName).font(.system(size: 16, weight: .heavy, design: .rounded))
+                            Text(product.displayName).font(.pup(16, .heavy))
                             Spacer()
-                            Text(product.displayPrice).font(.system(size: 16, weight: .heavy, design: .rounded))
+                            Text(product.displayPrice).font(.pup(16, .heavy))
                         }
                         .foregroundStyle(.white)
                         .padding(.horizontal, 18).padding(.vertical, 14)
@@ -43,10 +43,10 @@ struct TipReminderView: View {
             .padding(.horizontal, 32)
 
             Button("Maybe later") { dismiss() }
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.pup(15, .bold))
                 .foregroundStyle(Palette.inkSoft)
             Button("Don't ask again") { iap.stopTipReminders(); dismiss() }
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.pup(13, .medium))
                 .foregroundStyle(Palette.inkSoft.opacity(0.7))
                 .padding(.bottom, 20)
         }

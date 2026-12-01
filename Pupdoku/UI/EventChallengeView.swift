@@ -25,21 +25,21 @@ struct EventChallengeView: View {
                 VStack(spacing: 18) {
                     Text(challenge.emoji).font(.system(size: 60)).padding(.top, 8)
                     Text(challenge.name)
-                        .font(.system(size: 26, weight: .black, design: .rounded))
+                        .font(.pup(26, .black))
                         .foregroundStyle(Palette.ink)
                     Text(challenge.dateLabel)
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .font(.pup(14, .heavy))
                         .foregroundStyle(Palette.inkSoft)
                     Text("\(challenge.blurb) Solve \(challenge.goal) Daily Puzzles during the challenge to earn the \(theme.name) board theme, \(challenge.costumeLabel) and \(challenge.rewardBones) Bones. Free for everyone, no pass needed.")
                         .multilineTextAlignment(.center)
-                        .font(.system(size: 15, weight: .medium, design: .rounded))
+                        .font(.pup(15, .medium))
                         .foregroundStyle(Palette.inkSoft)
                         .padding(.horizontal, 24)
 
                     // Progress: one paw per Daily.
                     VStack(spacing: 10) {
                         Text(done ? "Challenge complete!" : "\(progress)/\(challenge.goal) Dailies")
-                            .font(.system(size: 17, weight: .heavy, design: .rounded))
+                            .font(.pup(17, .heavy))
                             .foregroundStyle(Palette.ink)
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 8) {
                             ForEach(0..<challenge.goal, id: \.self) { i in
@@ -51,7 +51,7 @@ struct EventChallengeView: View {
                         }
                         if active && !done {
                             Text("\(challenge.daysLeft(today: today)) days left")
-                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .font(.pup(12, .semibold))
                                 .foregroundStyle(Palette.inkSoft)
                         }
                     }
@@ -60,7 +60,7 @@ struct EventChallengeView: View {
 
                     // Reward preview.
                     VStack(spacing: 10) {
-                        Text("Reward").font(.system(size: 13, weight: .heavy, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                        Text("Reward").font(.pup(13, .heavy)).foregroundStyle(Palette.inkSoft)
                         HStack(spacing: 16) {
                             BreedTokenView(breed: BreedCatalog.all[0], costume: challenge.rewardCostumeId)
                                 .frame(width: 72, height: 72)
@@ -72,7 +72,7 @@ struct EventChallengeView: View {
                             .frame(width: 96)
                         }
                         Text("\(theme.name) theme · \(challenge.costumeLabel) · 🦴 \(challenge.rewardBones)")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.pup(13, .semibold))
                             .foregroundStyle(Palette.ink)
                     }
                     .pupCard()
@@ -81,7 +81,7 @@ struct EventChallengeView: View {
                     if active && !done && !solvedToday {
                         Button(action: onPlayDaily) {
                             Text("Play today's Daily")
-                                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                                .font(.pup(18, .heavy))
                                 .frame(maxWidth: .infinity).padding(.vertical, 16)
                                 .background(Gradients.brand, in: Capsule())
                                 .foregroundStyle(.white)
@@ -90,12 +90,12 @@ struct EventChallengeView: View {
                         .padding(.horizontal, 24)
                     } else if active && !done {
                         Text("Today's Daily is in! Come back tomorrow for the next one.")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(.pup(14, .semibold))
                             .foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
                     } else if challenge.isUpcoming(today: today) {
                         Text("The challenge opens \(challenge.dateLabel.components(separatedBy: " - ").first ?? challenge.dateLabel). Dailies you solve from then on count.")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(.pup(14, .semibold))
                             .foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
                     }

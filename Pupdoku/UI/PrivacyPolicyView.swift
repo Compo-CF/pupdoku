@@ -4,9 +4,9 @@ struct PrivacyPolicyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Privacy Policy").font(.system(size: 24, weight: .black, design: .rounded))
+                Text("Privacy Policy").font(.pup(24, .black))
                 Text("Last updated: \(Self.lastUpdated)")
-                    .font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    .font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft)
 
                 para("Pupdoku is designed to respect your privacy. We do not collect names, email addresses, or contact information.")
                 head("Game Progress")
@@ -32,9 +32,9 @@ struct PrivacyPolicyView: View {
     static let lastUpdated = "August 2026"
 
     private func head(_ t: String) -> some View {
-        Text(t).font(.system(size: 17, weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink).padding(.top, 4)
+        Text(t).font(.pup(17, .heavy)).foregroundStyle(Palette.ink).padding(.top, 4)
     }
     private func para(_ t: String) -> some View {
-        Text(t).font(.system(size: 15, weight: .regular, design: .rounded)).foregroundStyle(Palette.ink.opacity(0.85))
+        Text(t).font(.pup(15, .regular)).foregroundStyle(Palette.ink.opacity(0.85))
     }
 }

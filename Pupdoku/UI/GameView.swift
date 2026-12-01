@@ -37,7 +37,7 @@ struct GameView: View {
             }
             .padding(.horizontal, 16)
 
-            rulesHint
+            mascotRow(session)
 
             GameControlsBar(
                 session: session,
@@ -60,6 +60,7 @@ struct GameView: View {
         .pupBackground()
         .navigationBarBackButtonHidden(true)
         .onReceive(clock) { _ in if scenePhase == .active { session.tick() } }
+        .task { await runDemo(session) }
         .onChange(of: session.status) { _, status in if status == .won { handleWin() } }
         .onChange(of: session.lastPlacedFlash) { _, v in
             if v != nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { session.clearFlash() } }
@@ -108,29 +109,48 @@ struct GameView: View {
             Spacer()
             VStack(spacing: 1) {
                 Text(store.isDaily ? "Daily" : session.difficulty.subtitle)
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .font(.pup(16, .heavy))
                 Text("\(session.difficulty.sizeLabel) · \(session.difficulty.displayName)")
-                    .font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    .font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
                 if store.state.showTimer {
                     Text(formatClock(session.elapsed))
-                        .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                        .font(.pup(16, .heavy).monospacedDigit())
                 }
                 Text("🐶 \(session.puppyCount)/\(session.n)")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    .font(.pup(12, .semibold)).foregroundStyle(Palette.inkSoft)
             }
             .frame(minWidth: 52, alignment: .trailing)
         }
         .foregroundStyle(Palette.ink).padding(.horizontal, 16).padding(.top, 8)
     }
 
-    private var rulesHint: some View {
-        Text("One puppy per row, column & color — none touching")
-            .font(.system(size: 12, weight: .semibold, design: .rounded))
-            .foregroundStyle(Palette.inkSoft)
-            .padding(.horizontal, 16)
+    /// 4.0: the corgi host sits under the board and reacts to play: thinks when
+    /// pups clash, cheers when one pup is left, otherwise waves you on.
+    private func mascotRow(_ session: QueensSession) -> some View {
+        let clash = !session.conflicts.isEmpty
+        let left = session.n - session.puppyCount
+        let pose: MascotPose = clash ? .think : (left <= 1 ? .cheer : .wave)
+        let line: String
+        if clash {
+            line = "Ruh-roh, two pups are too close! Check the red ones."
+        } else if session.puppyCount == 0 {
+            line = "One pup per row, column & color. No touching, even diagonally!"
+        } else if left == 1 {
+            line = "Just one more pup to find!"
+        } else {
+            line = "\(session.puppyCount) of \(session.n) pups found. Keep sniffing!"
+        }
+        return HStack(alignment: .center, spacing: 14) {
+            MascotView(pose: pose)
+                .frame(width: 64, height: 64)
+                .animation(.spring(response: 0.35, dampingFraction: 0.6), value: pose)
+            SpeechBubble(text: line)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
     }
 
     private var appearance: BoardAppearance {
@@ -147,6 +167,48 @@ struct GameView: View {
         case .puppy: sound.place()
         case .marked: sound.note()
         case .empty: if before == .puppy { sound.note() }
+        }
+    }
+
+    /// DemoMode only: plays the fixed board like a person would (rule-outs, then pups).
+    private func runDemo(_ session: QueensSession) async {
+        guard let mode = DemoMode.mode, ["board", "clash", "play", "win"].contains(mode) else { return }
+        let n = session.n
+        let sol = session.puzzle.solutionCols
+        func place(_ flat: Int, wait: UInt64) async {
+            while session.state(at: flat) != .puppy {
+                tap(flat, in: session)
+                try? await Task.sleep(nanoseconds: wait)
+            }
+        }
+        func mark(_ flat: Int, wait: UInt64) async {
+            guard session.state(at: flat) == .empty else { return }
+            tap(flat, in: session)
+            try? await Task.sleep(nanoseconds: wait)
+        }
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        switch mode {
+        case "board":
+            for r in 0..<3 { await place(r * n + sol[r], wait: 60_000_000) }
+            for c in 0..<n where c != sol[3] && abs(c - sol[2]) > 1 { await mark(3 * n + c, wait: 40_000_000) }
+        case "clash":
+            await place(0 * n + sol[0], wait: 60_000_000)
+            let wrong = 1 * n + min(n - 1, sol[0] + 1)      // diagonal neighbour: touches the first pup
+            await place(wrong, wait: 60_000_000)
+        default:
+            let fast = mode == "win"
+            if fast { session.tick(184) }   // a realistic solve time on the store screenshot
+            for r in 0..<n {
+                if !fast {
+                    // rule out a couple of cells in the row first, like a real solve
+                    for c in 0..<n where c != sol[r] && abs(c - sol[r]) >= 2 {
+                        await mark(r * n + c, wait: 260_000_000)
+                        if c > sol[r] + 2 { break }
+                    }
+                }
+                await place(r * n + sol[r], wait: fast ? 40_000_000 : 330_000_000)
+                if !fast { try? await Task.sleep(nanoseconds: 450_000_000) }
+            }
         }
     }
 

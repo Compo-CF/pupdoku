@@ -32,7 +32,7 @@ struct StatsView: View {
                         let entries = bestTimeEntries()
                         if entries.isEmpty {
                             Text("Solve a board to set your first record!")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(.pup(13, .medium))
                                 .foregroundStyle(Palette.inkSoft)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
@@ -75,8 +75,8 @@ struct StatsView: View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
             ForEach(items, id: \.0) { item in
                 VStack(spacing: 4) {
-                    Text(item.1).font(.system(size: 26, weight: .black, design: .rounded)).foregroundStyle(Palette.ink)
-                    Text(item.0).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    Text(item.1).font(.pup(26, .black)).foregroundStyle(Palette.ink)
+                    Text(item.0).font(.pup(12, .semibold)).foregroundStyle(Palette.inkSoft)
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
                 .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -88,7 +88,7 @@ struct StatsView: View {
     @ViewBuilder
     private func section(_ title: String, @ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.system(size: 14, weight: .heavy, design: .rounded)).foregroundStyle(Palette.inkSoft)
+            Text(title).font(.pup(14, .heavy)).foregroundStyle(Palette.inkSoft)
             VStack(spacing: 8) { content() }.pupCard()
         }
     }
@@ -96,9 +96,9 @@ struct StatsView: View {
     @ViewBuilder
     private func row(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).font(.system(size: 15, weight: .medium, design: .rounded)).foregroundStyle(Palette.ink)
+            Text(label).font(.pup(15, .medium)).foregroundStyle(Palette.ink)
             Spacer()
-            Text(value).font(.system(size: 15, weight: .heavy, design: .rounded).monospacedDigit()).foregroundStyle(Palette.ink)
+            Text(value).font(.pup(15, .heavy).monospacedDigit()).foregroundStyle(Palette.ink)
         }
     }
 }

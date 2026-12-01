@@ -45,9 +45,9 @@ struct AchievementsView: View {
         let total = AchievementCatalog.all.count
         return VStack(spacing: 4) {
             Text("\(unlocked.count) / \(total)")
-                .font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(Palette.ink)
+                .font(.pup(30, .black)).foregroundStyle(Palette.ink)
             Text("achievements unlocked")
-                .font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                .font(.pup(13, .semibold)).foregroundStyle(Palette.inkSoft)
         }
         .frame(maxWidth: .infinity).padding(.bottom, 4)
     }
@@ -57,8 +57,8 @@ struct AchievementsView: View {
         HStack(spacing: 14) {
             Text(earned ? a.emoji : "🔒").font(.system(size: 30)).grayscale(earned ? 0 : 1).opacity(earned ? 1 : 0.6)
             VStack(alignment: .leading, spacing: 2) {
-                Text(a.title).font(.system(size: 16, weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink)
-                Text(a.detail).font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                Text(a.title).font(.pup(16, .heavy)).foregroundStyle(Palette.ink)
+                Text(a.detail).font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft)
             }
             Spacer()
             if earned {

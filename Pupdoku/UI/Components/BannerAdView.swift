@@ -25,7 +25,7 @@ struct BannerAdSlot: View {
     @Environment(AdManager.self) var ads
 
     var body: some View {
-        if ads.removeAdsOwned {
+        if ads.removeAdsOwned || DemoMode.isOn {
             EmptyView()
         } else {
             BannerAdView(unitId: ads.bannerUnitId)
