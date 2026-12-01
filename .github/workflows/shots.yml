@@ -5,6 +5,8 @@ name: shots
 # Artifact "shots": 6.9" PNGs (1320x2868 on an iPhone Pro Max sim) + play.mp4 (autoplay solve -> win).
 on:
   workflow_dispatch:
+  push:
+    branches: [v4-glowup]   # dispatch needs the file on master; until 4.0 merges, pushes here run it
 jobs:
   shots:
     runs-on: macos-26
