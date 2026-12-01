@@ -197,6 +197,7 @@ struct GameView: View {
             await place(wrong, wait: 60_000_000)
         default:
             let fast = mode == "win"
+            if fast { session.tick(184) }   // a realistic solve time on the store screenshot
             for r in 0..<n {
                 if !fast {
                     // rule out a couple of cells in the row first, like a real solve

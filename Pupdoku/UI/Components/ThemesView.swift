@@ -73,10 +73,16 @@ struct ThemesView: View {
         } else {
             Button {
                 if store.buyTheme(theme) { haptics.unlock(); store.selectTheme(theme.id) } else { haptics.select() }
-            } label: { label("\(theme.priceBones) 🦴", bg: Palette.accent, fg: .white) }
+            } label: {
+                // 4.0: an unaffordable price stays readable (ink on white) instead of a washed-out orange pill
+                if store.bones < theme.priceBones {
+                    label("\(theme.priceBones) 🦴", bg: Palette.card, fg: Palette.inkSoft, bordered: true)
+                } else {
+                    label("\(theme.priceBones) 🦴", bg: Palette.accent, fg: .white)
+                }
+            }
                 .buttonStyle(.plain)
                 .disabled(store.bones < theme.priceBones)
-                .opacity(store.bones < theme.priceBones ? 0.5 : 1)
         }
     }
 
