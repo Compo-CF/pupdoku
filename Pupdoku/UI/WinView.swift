@@ -33,19 +33,22 @@ struct WinView: View {
         VStack(spacing: 20) {
             Spacer()
 
-            Text(isDaily ? "🦴" : "🏆")
-                .font(.system(size: 78))
+            MascotView(pose: .cheer)
+                .frame(width: 150, height: 150)
                 .scaleEffect(pop ? 1 : 0.4)
-                .rotationEffect(.degrees(pop ? 0 : -20))
+                .rotationEffect(.degrees(pop ? 0 : -12))
                 .animation(.spring(response: 0.5, dampingFraction: 0.5), value: pop)
 
             Text(isDaily ? "Daily Done!" : "Good Dog!")
-                .font(.system(size: 32, weight: .black, design: .rounded))
+                .font(.pup(32, .black))
                 .foregroundStyle(Palette.ink)
 
+            PupParade(count: spec.difficulty.n)
+                .frame(height: 44)
+                .padding(.horizontal, 24)
+
             if bonesEarned > 0 {
-                Text("🦴 +\(bonesEarned) Bones")
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                CountUpText(value: bonesEarned, prefix: "🦴 +", suffix: " Bones", font: .pup(17, .heavy))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 18).padding(.vertical, 9)
                     .background(Palette.card, in: Capsule())
@@ -58,14 +61,14 @@ struct WinView: View {
                 statRow("Time", formatClock(elapsed), highlight: isNewBest ? "New best!" : nil)
                 if isPerfect {
                     Label("Perfect clear — no mistakes, no hints", systemImage: "sparkles")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.pup(14, .bold))
                         .foregroundStyle(Palette.success)
                 } else {
                     HStack(spacing: 18) {
                         Text("Mistakes: \(mistakes)")
                         Text("Hints: \(hintsUsed)")
                     }
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .font(.pup(14, .medium))
                     .foregroundStyle(Palette.inkSoft)
                 }
             }
@@ -74,7 +77,7 @@ struct WinView: View {
 
             if let challengeNote {
                 Text(challengeNote)
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .font(.pup(14, .heavy))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 16).padding(.vertical, 10)
@@ -86,12 +89,12 @@ struct WinView: View {
             if !newlyUnlocked.isEmpty {
                 VStack(spacing: 8) {
                     Text("New Achievement\(newlyUnlocked.count > 1 ? "s" : "")!")
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .font(.pup(14, .heavy))
                         .foregroundStyle(Palette.accentDeep)
                     ForEach(newlyUnlocked, id: \.self) { id in
                         if let a = AchievementCatalog.achievement(id) {
                             Label("\(a.emoji)  \(a.title)", systemImage: "rosette")
-                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                .font(.pup(14, .semibold))
                                 .foregroundStyle(Palette.ink)
                         }
                     }
@@ -106,7 +109,7 @@ struct WinView: View {
             VStack(spacing: 12) {
                 ShareLink(item: shareText) {
                     Label("Share", systemImage: "square.and.arrow.up")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.pup(17, .bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Palette.card, in: Capsule())
@@ -116,16 +119,16 @@ struct WinView: View {
 
                 Button(action: onPlayAgain) {
                     Text(isDaily ? "New Puzzle" : "Play Again")
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .font(.pup(18, .heavy))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(Palette.accent, in: Capsule())
                         .foregroundStyle(.white)
                 }
+                .buttonStyle(.pupPrimary)
 
                 Button(action: onHome) {
                     Text("Home")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.pup(16, .bold))
                         .foregroundStyle(Palette.inkSoft)
                 }
             }
@@ -133,6 +136,7 @@ struct WinView: View {
             .padding(.bottom, 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ConfettiView().ignoresSafeArea())
         .pupBackground()
         .onAppear { pop = true }
     }
@@ -140,12 +144,12 @@ struct WinView: View {
     @ViewBuilder
     private func statRow(_ label: String, _ value: String, highlight: String?) -> some View {
         HStack {
-            Text(label).font(.system(size: 15, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+            Text(label).font(.pup(15, .medium)).foregroundStyle(Palette.inkSoft)
             Spacer()
-            Text(value).font(.system(size: 18, weight: .heavy, design: .rounded).monospacedDigit()).foregroundStyle(Palette.ink)
+            Text(value).font(.pup(18, .heavy).monospacedDigit()).foregroundStyle(Palette.ink)
             if let highlight {
                 Text(highlight)
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .font(.pup(11, .heavy))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 7).padding(.vertical, 3)
                     .background(Palette.success, in: Capsule())
@@ -164,28 +168,55 @@ struct LoseView: View {
             Spacer()
             Text("🐕‍🦺").font(.system(size: 72))
             Text("Out of Tries")
-                .font(.system(size: 30, weight: .black, design: .rounded))
+                .font(.pup(30, .black))
                 .foregroundStyle(Palette.ink)
             Text("Too many mistakes this round.\nShake it off and try a fresh board!")
                 .multilineTextAlignment(.center)
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(.pup(15, .medium))
                 .foregroundStyle(Palette.inkSoft)
                 .padding(.horizontal, 40)
             Spacer()
             VStack(spacing: 12) {
                 Button(action: onRetry) {
                     Text("New Board")
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .font(.pup(18, .heavy))
                         .frame(maxWidth: .infinity).padding(.vertical, 16)
                         .background(Palette.accent, in: Capsule()).foregroundStyle(.white)
                 }
                 Button(action: onHome) {
-                    Text("Home").font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    Text("Home").font(.pup(16, .bold)).foregroundStyle(Palette.inkSoft)
                 }
             }
             .padding(.horizontal, 32).padding(.bottom, 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .pupBackground()
+    }
+}
+
+/// 4.0 win scene: the solved board's pups line up and hop in a wave.
+struct PupParade: View {
+    let count: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hop = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let k = max(1, count)
+            let side = min(geo.size.height, geo.size.width / CGFloat(k) - 4)
+            HStack(spacing: 4) {
+                ForEach(0..<k, id: \.self) { i in
+                    BreedTokenView(breed: BreedCatalog.breed(forRegion: i))
+                        .frame(width: side, height: side)
+                        .offset(y: hop ? -side * 0.28 : 0)
+                        .animation(reduceMotion ? nil
+                                   : .easeInOut(duration: 0.32).repeatForever(autoreverses: true).delay(Double(i) * 0.08),
+                                   value: hop)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
+        }
+        .onAppear { hop = true }
+        .accessibilityHidden(true)
     }
 }

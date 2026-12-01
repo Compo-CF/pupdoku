@@ -37,7 +37,7 @@ struct GameView: View {
             }
             .padding(.horizontal, 16)
 
-            rulesHint
+            mascotRow(session)
 
             GameControlsBar(
                 session: session,
@@ -108,29 +108,48 @@ struct GameView: View {
             Spacer()
             VStack(spacing: 1) {
                 Text(store.isDaily ? "Daily" : session.difficulty.subtitle)
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .font(.pup(16, .heavy))
                 Text("\(session.difficulty.sizeLabel) · \(session.difficulty.displayName)")
-                    .font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    .font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
                 if store.state.showTimer {
                     Text(formatClock(session.elapsed))
-                        .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                        .font(.pup(16, .heavy).monospacedDigit())
                 }
                 Text("🐶 \(session.puppyCount)/\(session.n)")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    .font(.pup(12, .semibold)).foregroundStyle(Palette.inkSoft)
             }
             .frame(minWidth: 52, alignment: .trailing)
         }
         .foregroundStyle(Palette.ink).padding(.horizontal, 16).padding(.top, 8)
     }
 
-    private var rulesHint: some View {
-        Text("One puppy per row, column & color — none touching")
-            .font(.system(size: 12, weight: .semibold, design: .rounded))
-            .foregroundStyle(Palette.inkSoft)
-            .padding(.horizontal, 16)
+    /// 4.0: the corgi host sits under the board and reacts to play: thinks when
+    /// pups clash, cheers when one pup is left, otherwise waves you on.
+    private func mascotRow(_ session: QueensSession) -> some View {
+        let clash = !session.conflicts.isEmpty
+        let left = session.n - session.puppyCount
+        let pose: MascotPose = clash ? .think : (left <= 1 ? .cheer : .wave)
+        let line: String
+        if clash {
+            line = "Ruh-roh, two pups are too close! Check the red ones."
+        } else if session.puppyCount == 0 {
+            line = "One pup per row, column & color. No touching, even diagonally!"
+        } else if left == 1 {
+            line = "Just one more pup to find!"
+        } else {
+            line = "\(session.puppyCount) of \(session.n) pups found. Keep sniffing!"
+        }
+        return HStack(alignment: .center, spacing: 14) {
+            MascotView(pose: pose)
+                .frame(width: 64, height: 64)
+                .animation(.spring(response: 0.35, dampingFraction: 0.6), value: pose)
+            SpeechBubble(text: line)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
     }
 
     private var appearance: BoardAppearance {

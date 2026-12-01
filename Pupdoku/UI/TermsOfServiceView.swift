@@ -4,9 +4,9 @@ struct TermsOfServiceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Terms of Service").font(.system(size: 24, weight: .black, design: .rounded))
+                Text("Terms of Service").font(.pup(24, .black))
                 Text("Last updated: \(PrivacyPolicyView.lastUpdated)")
-                    .font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    .font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft)
 
                 para("By playing Pupdoku, you agree to these terms.")
                 head("The Game")
@@ -28,9 +28,9 @@ struct TermsOfServiceView: View {
     }
 
     private func head(_ t: String) -> some View {
-        Text(t).font(.system(size: 17, weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink).padding(.top, 4)
+        Text(t).font(.pup(17, .heavy)).foregroundStyle(Palette.ink).padding(.top, 4)
     }
     private func para(_ t: String) -> some View {
-        Text(t).font(.system(size: 15, weight: .regular, design: .rounded)).foregroundStyle(Palette.ink.opacity(0.85))
+        Text(t).font(.pup(15, .regular)).foregroundStyle(Palette.ink.opacity(0.85))
     }
 }

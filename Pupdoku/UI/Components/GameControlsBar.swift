@@ -26,23 +26,21 @@ struct GameControlsBar: View {
                     Image(systemName: system).font(.system(size: 20, weight: .semibold)).frame(width: 30, height: 26)
                     if let badge {
                         Text("\(badge)")
-                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                            .font(.pup(10, .heavy))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 4).padding(.vertical, 1)
                             .background(Palette.accentDeep, in: Capsule())
                             .offset(x: 10, y: -8)
                     }
                 }
-                Text(label).font(.system(size: 11, weight: .semibold, design: .rounded))
+                Text(label).font(.pup(11, .semibold))
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
             .opacity(enabled ? 1 : 0.4)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PupPressStyle(radius: 16, depth: enabled ? 4 : 1))
         .disabled(!enabled)
     }
 }

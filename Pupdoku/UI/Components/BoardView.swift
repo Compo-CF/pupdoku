@@ -1,15 +1,19 @@
 import SwiftUI
 
-/// The full N×N board. Cells are filled by region color; thin lines separate all
-/// cells and bold lines trace the boundaries between different regions.
+/// The full N×N board. 4.0 look: quilted cells, thick rounded region outlines,
+/// a warm wooden frame, and a sparkle that sweeps the row, column and region
+/// a clash-free pup has just filled.
 struct BoardView: View {
     let session: QueensSession
     let appearance: BoardAppearance
     let onTapCell: (Int) -> Void
 
-    private var n: Int { session.n }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var sparkleCells: Set<Int> = []
+    @State private var sparkleOn = false
 
-    private let pad: CGFloat = 8   // white gutter between the brown frame and the grid
+    private var n: Int { session.n }
+    private let pad: CGFloat = 10   // frame thickness around the grid
 
     var body: some View {
         GeometryReader { geo in
@@ -25,21 +29,88 @@ struct BoardView: View {
                             .position(x: cell * CGFloat(col) + cell / 2, y: cell * CGFloat(row) + cell / 2)
                     }
                 }
-                ThinGrid(n: n).stroke(Palette.line, lineWidth: 1).frame(width: side, height: side)
-                RegionBorders(regionOf: session.puzzle.regionOf, n: n)
-                    .stroke(Palette.lineBold, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                ThinGrid(n: n).stroke(Palette.lineBold.opacity(0.18), lineWidth: 1).frame(width: side, height: side)
+                SparkleLayer(cells: sparkleCells, n: n, on: sparkleOn)
                     .frame(width: side, height: side)
+                    .allowsHitTesting(false)
+                RegionBorders(regionOf: session.puzzle.regionOf, n: n)
+                    .stroke(Palette.lineBold,
+                            style: StrokeStyle(lineWidth: max(3, cell * 0.075), lineCap: .round, lineJoin: .round))
+                    .frame(width: side, height: side)
+                    .allowsHitTesting(false)
             }
             .frame(width: side, height: side)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            // White card the grid sits inside, with the bold brown frame around it.
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Palette.lineBold, lineWidth: 3)
+            )
             .padding(pad)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.lineBold, lineWidth: 3))
-            .shadow(color: .black.opacity(0.12), radius: 14, x: 0, y: 8)
+            .background(WoodFrame())
+            .shadow(color: Palette.lineBold.opacity(0.35), radius: 16, x: 0, y: 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .aspectRatio(1, contentMode: .fit)
+        .onChange(of: session.lastPlacedFlash) { _, flat in
+            guard let flat, !reduceMotion else { return }
+            guard session.state(at: flat) == .puppy, !session.conflicts.contains(flat) else { return }
+            sparkle(around: flat)
+        }
+    }
+
+    private func sparkle(around flat: Int) {
+        let r = flat / n, c = flat % n
+        let region = session.puzzle.regionOf[flat]
+        var cells = Set<Int>()
+        for i in 0..<n {
+            cells.insert(r * n + i)
+            cells.insert(i * n + c)
+        }
+        for (i, reg) in session.puzzle.regionOf.enumerated() where reg == region { cells.insert(i) }
+        sparkleCells = cells
+        sparkleOn = false
+        withAnimation(.easeOut(duration: 0.18)) { sparkleOn = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+            withAnimation(.easeIn(duration: 0.4)) { sparkleOn = false }
+        }
+    }
+}
+
+/// Warm wooden frame: honey gradient with a light top edge and a darker rim.
+struct WoodFrame: View {
+    var radius: CGFloat = 22
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(LinearGradient(colors: [Color(hex: "E7B77A"), Color(hex: "C98A4B"), Color(hex: "A86B35")],
+                                 startPoint: .top, endPoint: .bottom))
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(LinearGradient(colors: [.white.opacity(0.6), .clear], startPoint: .top, endPoint: .center),
+                            lineWidth: 2)
+                    .padding(1.5)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(Palette.lineBold, lineWidth: 2.5)
+            )
+    }
+}
+
+/// White glow over a set of cells (the sweep after a good placement).
+private struct SparkleLayer: View {
+    let cells: Set<Int>
+    let n: Int
+    let on: Bool
+    var body: some View {
+        Canvas { ctx, size in
+            guard n > 0 else { return }
+            let cw = size.width / CGFloat(n)
+            for flat in cells {
+                let rect = CGRect(x: CGFloat(flat % n) * cw, y: CGFloat(flat / n) * cw, width: cw, height: cw)
+                ctx.fill(Path(rect.insetBy(dx: 1, dy: 1)), with: .color(.white.opacity(0.32)))
+            }
+        }
+        .opacity(on ? 1 : 0)
     }
 }
 

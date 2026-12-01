@@ -39,10 +39,10 @@ struct SplashView: View {
 
                 VStack(spacing: 4) {
                     Text("Pupdoku")
-                        .font(.system(size: 46, weight: .black, design: .rounded))
+                        .font(.pup(46, .black))
                         .foregroundStyle(Palette.ink)
                     Text("Find the hidden puppies")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(.pup(15, .semibold))
                         .foregroundStyle(Palette.inkSoft)
                 }
                 .offset(y: textIn ? 0 : 14)

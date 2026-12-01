@@ -1,3 +1,6 @@
+
+import sys
+sys.exit("SUPERSEDED in 4.0: breeds are painted PNGs now (art/painted/raw + scripts/key_painted.py). Running this would overwrite them with the old flat SVGs.")
 #!/usr/bin/env python3
 """Generate the nine puppy-breed SVG tokens + their asset-catalog Contents.json.
 

@@ -1,16 +1,23 @@
 {
   "images": [
     {
-      "filename": "breed_dalmatian.svg",
-      "idiom": "universal"
+      "idiom": "universal",
+      "filename": "breed_dalmatian@1x.png",
+      "scale": "1x"
+    },
+    {
+      "idiom": "universal",
+      "filename": "breed_dalmatian@2x.png",
+      "scale": "2x"
+    },
+    {
+      "idiom": "universal",
+      "filename": "breed_dalmatian@3x.png",
+      "scale": "3x"
     }
   ],
   "info": {
     "author": "xcode",
     "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true,
-    "template-rendering-intent": "original"
   }
 }

@@ -31,7 +31,7 @@ struct ShopView: View {
                     StudioShelfView()
                         .padding(.top, 4)
                     Button("Restore purchases") { Task { await iap.restore() } }
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(.pup(14, .semibold))
                         .foregroundStyle(Palette.inkSoft).padding(.top, 4)
                 }
                 .padding(20)
@@ -49,8 +49,8 @@ struct ShopView: View {
         HStack(spacing: 12) {
             Text("🦴").font(.system(size: 34))
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(store.bones) Bones").font(.system(size: 22, weight: .black, design: .rounded))
-                Text("spend on hints, themes & passes").font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                Text("\(store.bones) Bones").font(.pup(22, .black))
+                Text("spend on hints, themes & passes").font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft)
             }
             Spacer()
         }
@@ -64,8 +64,8 @@ struct ShopView: View {
             HStack(spacing: 12) {
                 Text("🎉").font(.system(size: 30))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Parade Pass active").font(.system(size: 17, weight: .heavy, design: .rounded))
-                    Text("Ad-free + unlimited hints").font(.system(size: 13, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    Text("Parade Pass active").font(.pup(17, .heavy))
+                    Text("Ad-free + unlimited hints").font(.pup(13, .medium)).foregroundStyle(Palette.inkSoft)
                 }
                 Spacer()
             }
@@ -73,26 +73,26 @@ struct ShopView: View {
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("🎪 Parade Pass").font(.system(size: 20, weight: .black, design: .rounded))
+                    Text("🎪 Parade Pass").font(.pup(20, .black))
                     Spacer()
                     Text(iap.displayPrice(for: IAPManager.paradePassMonthly).map { "\($0) / mo" } ?? "")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(Palette.accentDeep)
+                        .font(.pup(15, .heavy)).foregroundStyle(Palette.accentDeep)
                 }
                 perk("Play with no ads")
                 perk("Unlimited hints")
                 Button { buy(IAPManager.paradePassMonthly) } label: {
-                    Text("Subscribe").font(.system(size: 17, weight: .heavy, design: .rounded))
+                    Text("Subscribe").font(.pup(17, .heavy))
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
                         .background(Palette.accent, in: Capsule()).foregroundStyle(.white)
                 }
                 .buttonStyle(.plain).disabled(iap.purchaseInFlight)
                 Text("Auto-renews monthly until canceled. Payment is charged to your Apple ID at confirmation. Manage or cancel anytime in your Apple ID settings.")
-                    .font(.system(size: 11, weight: .regular, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                    .font(.pup(11, .regular)).foregroundStyle(Palette.inkSoft)
                 HStack(spacing: 14) {
                     Link("Terms", destination: termsURL)
                     Link("Privacy", destination: privacyURL)
                 }
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.pup(12, .semibold))
             }
             .foregroundStyle(Palette.ink).pupCard()
             .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.accent.opacity(0.5), lineWidth: 1.5))
@@ -101,7 +101,7 @@ struct ShopView: View {
 
     private func perk(_ t: String) -> some View {
         Label(t, systemImage: "checkmark.circle.fill")
-            .font(.system(size: 14, weight: .semibold, design: .rounded))
+            .font(.pup(14, .semibold))
             .foregroundStyle(Palette.ink)
     }
 
@@ -138,7 +138,7 @@ struct ShopView: View {
                             if store.buyEventPassWithBones(pass) { haptics.unlock() } else { haptics.select() }
                         } label: {
                             Text("or \(pass.bonesPrice) 🦴")
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .font(.pup(13, .bold))
                                 .foregroundStyle(store.bones >= pass.bonesPrice ? Palette.accentDeep : Palette.inkSoft)
                         }
                         .buttonStyle(.plain).disabled(store.bones < pass.bonesPrice)
@@ -155,8 +155,8 @@ struct ShopView: View {
                 HStack(spacing: 14) {
                     Text("🎨").font(.system(size: 28))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Board Themes").font(.system(size: 16, weight: .heavy, design: .rounded))
-                        Text("Unlock and switch color themes").font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                        Text("Board Themes").font(.pup(16, .heavy))
+                        Text("Unlock and switch color themes").font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft)
                     }
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.inkSoft)
@@ -187,7 +187,7 @@ struct ShopView: View {
     private var tips: some View {
         VStack(spacing: 10) {
             Text("Pupdoku is made by a tiny team. A tip is a lovely bonus and totally optional.")
-                .font(.system(size: 13, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                .font(.pup(13, .medium)).foregroundStyle(Palette.inkSoft)
                 .frame(maxWidth: .infinity, alignment: .leading)
             ForEach(iap.tipProducts, id: \.id) { p in
                 row(emoji: "☕️", title: p.displayName, detail: nil, price: p.displayPrice) { buy(p.id) }
@@ -200,7 +200,7 @@ struct ShopView: View {
     @ViewBuilder
     private func section(_ title: String, @ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.system(size: 14, weight: .heavy, design: .rounded)).foregroundStyle(Palette.inkSoft)
+            Text(title).font(.pup(14, .heavy)).foregroundStyle(Palette.inkSoft)
             content()
         }
     }
@@ -211,11 +211,11 @@ struct ShopView: View {
             HStack(spacing: 14) {
                 Text(emoji).font(.system(size: 28))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 16, weight: .heavy, design: .rounded))
-                    if let detail { Text(detail).font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft) }
+                    Text(title).font(.pup(16, .heavy))
+                    if let detail { Text(detail).font(.pup(12, .medium)).foregroundStyle(Palette.inkSoft) }
                 }
                 Spacer()
-                Text(price ?? "…").font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                Text(price ?? "…").font(.pup(15, .heavy)).foregroundStyle(.white)
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(Palette.accent, in: Capsule())
             }
@@ -227,10 +227,10 @@ struct ShopView: View {
     private func ownedRow(emoji: String, title: String) -> some View {
         HStack(spacing: 14) {
             Text(emoji).font(.system(size: 28))
-            Text(title).font(.system(size: 16, weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink)
+            Text(title).font(.pup(16, .heavy)).foregroundStyle(Palette.ink)
             Spacer()
             Label("Owned", systemImage: "checkmark.circle.fill").foregroundStyle(Palette.success)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .font(.pup(14, .bold))
         }
         .pupCard()
     }

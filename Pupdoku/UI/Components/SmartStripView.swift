@@ -31,14 +31,14 @@ struct SmartStripView: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("🎪 Parade Pass")
-                            .font(.system(size: 15, weight: .heavy, design: .rounded))
+                            .font(.pup(15, .heavy))
                         Text("Play ad-free with unlimited hints")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(.pup(12, .medium))
                             .opacity(0.92)
                     }
                     Spacer(minLength: 8)
                     Text("Try it")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.pup(13, .heavy))
                         .foregroundStyle(Palette.paradeInk)
                         .padding(.horizontal, 16).padding(.vertical, 9)
                         .background(.white, in: Capsule())
@@ -75,9 +75,9 @@ struct SmartStripView: View {
     @ViewBuilder
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.system(size: 16, weight: .heavy, design: .rounded))
+            Text(value).font(.pup(16, .heavy))
                 .foregroundStyle(Palette.ink)
-            Text(label).font(.system(size: 9, weight: .heavy, design: .rounded))
+            Text(label).font(.pup(9, .heavy))
                 .foregroundStyle(Palette.inkSoft).textCase(.uppercase)
         }
         .frame(maxWidth: .infinity)

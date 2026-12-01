@@ -71,7 +71,7 @@ struct HomeView: View {
                 VStack(spacing: 12) {
                     ProgressView().controlSize(.large)
                     Text("Fetching a fresh board…")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(.pup(14, .semibold))
                         .foregroundStyle(Palette.ink)
                 }
                 .pupCard()
@@ -145,8 +145,8 @@ struct HomeView: View {
             HStack(spacing: 14) {
                 Text(c.emoji).font(.system(size: 26))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(c.name).font(.system(size: 16, weight: .heavy, design: .rounded))
-                    Text(subtitle).font(.system(size: 12, weight: .medium, design: .rounded))
+                    Text(c.name).font(.pup(16, .heavy))
+                    Text(subtitle).font(.pup(12, .medium))
                         .foregroundStyle(Palette.inkSoft)
                 }
                 Spacer(minLength: 4)
@@ -166,7 +166,7 @@ struct HomeView: View {
     private var bonesPill: some View {
         Button { haptics.select(); activeSheet = .shop } label: {
             Text("🦴 \(store.bones)")
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                .font(.pup(14, .heavy))
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 13).padding(.vertical, 6)
                 .background(Palette.card, in: Capsule())
@@ -180,13 +180,13 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("🎪 Parade Pass")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        .font(.pup(15, .heavy))
                     Text("Ad-free · unlimited hints")
-                        .font(.system(size: 12, weight: .medium, design: .rounded)).opacity(0.92)
+                        .font(.pup(12, .medium)).opacity(0.92)
                 }
                 Spacer(minLength: 8)
                 Text("Try it")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .font(.pup(13, .heavy))
                     .foregroundStyle(Palette.paradeInk)
                     .padding(.horizontal, 16).padding(.vertical, 9)
                     .background(.white, in: Capsule())
@@ -202,13 +202,12 @@ struct HomeView: View {
 
     private var logo: some View {
         VStack(spacing: 6) {
-            Image("breed_corgi").resizable().scaledToFit().frame(width: 104, height: 104)
-                .shadow(color: Palette.brandShadow.opacity(0.35), radius: 12, y: 6)
+            MascotView(pose: .wave).frame(width: 132, height: 132)
             Text("Pupdoku")
-                .font(.system(size: 44, weight: .black, design: .rounded))
+                .font(.pup(44, .black))
                 .foregroundStyle(Palette.ink)
             Text("Find the hidden puppies")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(.pup(14, .semibold))
                 .foregroundStyle(Palette.inkSoft)
         }
     }
@@ -221,26 +220,24 @@ struct HomeView: View {
             HStack(spacing: 14) {
                 Text("🦴").font(.system(size: 28))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Daily Puzzle").font(.system(size: 18, weight: .heavy, design: .rounded))
-                    Text(DailyPuzzle.label(for: Date())).font(.system(size: 12, weight: .medium, design: .rounded))
+                    Text("Daily Puzzle").font(.pup(18, .heavy))
+                    Text(DailyPuzzle.label(for: Date())).font(.pup(12, .medium))
                         .foregroundStyle(Palette.inkSoft)
                 }
                 Spacer()
                 if store.state.dailyStreak > 0 {
                     VStack(spacing: 0) {
-                        Text("🔥\(store.state.dailyStreak)").font(.system(size: 16, weight: .heavy, design: .rounded))
-                        Text("streak").font(.system(size: 10, weight: .medium, design: .rounded)).foregroundStyle(Palette.inkSoft)
+                        Text("🔥\(store.state.dailyStreak)").font(.pup(16, .heavy))
+                        Text("streak").font(.pup(10, .medium)).foregroundStyle(Palette.inkSoft)
                     }
                 }
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 18).padding(.vertical, 16)
             .frame(maxWidth: .infinity)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.accent.opacity(0.4), lineWidth: 1.5))
-            .shadow(color: .black.opacity(0.05), radius: 8, y: 3)
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Palette.daily1.opacity(0.45), lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PupPressStyle(base: Palette.daily2.opacity(0.55), radius: 20, depth: 5))
     }
 
     private var utilityRow: some View {
@@ -261,9 +258,9 @@ struct HomeView: View {
             HStack(spacing: 14) {
                 Image(systemName: icon).font(.system(size: 22, weight: .bold))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 20, weight: .heavy, design: .rounded))
+                    Text(title).font(.pup(20, .heavy))
                     if let subtitle {
-                        Text(subtitle).font(.system(size: 12, weight: .medium, design: .rounded))
+                        Text(subtitle).font(.pup(12, .medium))
                             .foregroundStyle(filled ? .white.opacity(0.9) : Palette.inkSoft)
                     }
                 }
@@ -272,12 +269,8 @@ struct HomeView: View {
             .foregroundStyle(filled ? .white : Palette.ink)
             .padding(.horizontal, 20).padding(.vertical, 18)
             .frame(maxWidth: .infinity)
-            .background(filled ? AnyShapeStyle(Gradients.brand) : AnyShapeStyle(Palette.card),
-                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: filled ? Palette.brandShadow.opacity(0.4) : .black.opacity(0.05),
-                    radius: filled ? 12 : 8, x: 0, y: filled ? 6 : 3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(filled ? PupPressStyle.pupPrimary : PupPressStyle(radius: 20, depth: 5))
     }
 
     @ViewBuilder
@@ -285,15 +278,13 @@ struct HomeView: View {
         Button(action: { haptics.select(); action() }) {
             VStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 20, weight: .semibold))
-                Text(label).font(.system(size: 11, weight: .bold, design: .rounded))
+                Text(label).font(.pup(11, .bold))
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: .black.opacity(0.04), radius: 5, y: 2)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pupPress)
     }
 
     // MARK: - Flow
