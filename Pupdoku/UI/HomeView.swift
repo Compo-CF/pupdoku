@@ -12,7 +12,7 @@ struct HomeView: View {
     /// Single enum-driven sheet destination (more robust than several stacked
     /// `.sheet` modifiers, which can conflict on iOS).
     private enum Sheet: Int, Identifiable {
-        case picker, stats, achievements, settings, shop, tip, challenge
+        case picker, stats, achievements, settings, shop, tip, challenge, themes
         var id: Int { rawValue }
     }
 
@@ -90,6 +90,7 @@ struct HomeView: View {
             case .settings:     SettingsView()
             case .shop:         ShopView()
             case .tip:          TipReminderView()
+            case .themes:       ThemesView()
             case .challenge:
                 if let c = challengeForSheet {
                     EventChallengeView(challenge: c) {
@@ -99,6 +100,7 @@ struct HomeView: View {
                 }
             }
         }
+        .task { await runDemoIfNeeded() }
         .onChange(of: router.pendingRoute) { _, route in
             // Warm launch: the app was already open when the link was tapped.
             consumeDeepLink(route)
@@ -288,6 +290,20 @@ struct HomeView: View {
     }
 
     // MARK: - Flow
+
+    /// DemoMode (launch argument) routing for screenshots / the release ad.
+    private func runDemoIfNeeded() async {
+        guard let mode = DemoMode.mode else { return }
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        switch mode {
+        case "picker": activeSheet = .picker
+        case "themes": activeSheet = .themes
+        case "board", "clash", "play", "win":
+            store.startDemoGame(spec: PuzzleSpec(difficulty: .easy), seed: DemoMode.seed)
+            showGame = true
+        default: break
+        }
+    }
 
     private func start(_ work: @escaping () async -> Void) {
         isStarting = true

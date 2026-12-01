@@ -60,6 +60,7 @@ struct GameView: View {
         .pupBackground()
         .navigationBarBackButtonHidden(true)
         .onReceive(clock) { _ in if scenePhase == .active { session.tick() } }
+        .task { await runDemo(session) }
         .onChange(of: session.status) { _, status in if status == .won { handleWin() } }
         .onChange(of: session.lastPlacedFlash) { _, v in
             if v != nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { session.clearFlash() } }
@@ -166,6 +167,47 @@ struct GameView: View {
         case .puppy: sound.place()
         case .marked: sound.note()
         case .empty: if before == .puppy { sound.note() }
+        }
+    }
+
+    /// DemoMode only: plays the fixed board like a person would (rule-outs, then pups).
+    private func runDemo(_ session: QueensSession) async {
+        guard let mode = DemoMode.mode, ["board", "clash", "play", "win"].contains(mode) else { return }
+        let n = session.n
+        let sol = session.puzzle.solutionCols
+        func place(_ flat: Int, wait: UInt64) async {
+            while session.state(at: flat) != .puppy {
+                tap(flat, in: session)
+                try? await Task.sleep(nanoseconds: wait)
+            }
+        }
+        func mark(_ flat: Int, wait: UInt64) async {
+            guard session.state(at: flat) == .empty else { return }
+            tap(flat, in: session)
+            try? await Task.sleep(nanoseconds: wait)
+        }
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        switch mode {
+        case "board":
+            for r in 0..<3 { await place(r * n + sol[r], wait: 60_000_000) }
+            for c in 0..<n where c != sol[3] && abs(c - sol[2]) > 1 { await mark(3 * n + c, wait: 40_000_000) }
+        case "clash":
+            await place(0 * n + sol[0], wait: 60_000_000)
+            let wrong = 1 * n + min(n - 1, sol[0] + 1)      // diagonal neighbour: touches the first pup
+            await place(wrong, wait: 60_000_000)
+        default:
+            let fast = mode == "win"
+            for r in 0..<n {
+                if !fast {
+                    // rule out a couple of cells in the row first, like a real solve
+                    for c in 0..<n where c != sol[r] && abs(c - sol[r]) >= 2 {
+                        await mark(r * n + c, wait: 260_000_000)
+                        if c > sol[r] + 2 { break }
+                    }
+                }
+                await place(r * n + sol[r], wait: fast ? 40_000_000 : 330_000_000)
+                if !fast { try? await Task.sleep(nanoseconds: 450_000_000) }
+            }
         }
     }
 

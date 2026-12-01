@@ -43,6 +43,12 @@ final class GameStore {
         isGenerating = false
     }
 
+    /// Marketing capture only (DemoMode): a fixed-seed board, no saved-game churn.
+    func startDemoGame(spec: PuzzleSpec, seed: UInt64) {
+        isDaily = false
+        session = QueensSession(puzzle: QueensPuzzle.generate(spec: spec, seed: seed))
+    }
+
     func startDaily() async {
         isDaily = true; isGenerating = true
         let today = Date()

@@ -4,13 +4,13 @@ import SwiftUI
 /// menu. The splash covers the brief startup work and fades to Home when done.
 struct RootView: View {
     @Environment(GameStore.self) private var store
-    @State private var showSplash = true
+    @State private var showSplash = !DemoMode.isOn
 
     var body: some View {
         ZStack {
             HomeView()
                 // Hold onboarding until the splash has faded out.
-                .fullScreenCover(isPresented: .constant(!store.state.hasSeenOnboarding && !showSplash)) {
+                .fullScreenCover(isPresented: .constant(!store.state.hasSeenOnboarding && !showSplash && !DemoMode.isOn)) {
                     OnboardingView()
                 }
 
