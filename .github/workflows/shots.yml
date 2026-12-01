@@ -9,13 +9,13 @@ on:
     branches: [v4-glowup]   # dispatch needs the file on master; until 4.0 merges, pushes here run it
 jobs:
   shots:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Select newest Xcode
         run: |
-          X="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          X="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
           [ -n "$X" ] || X="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
           sudo xcode-select -s "$X"; xcodebuild -version
       - name: Build for simulator
