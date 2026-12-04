@@ -100,8 +100,8 @@ def main():
         ImageDraw.Draw(mask).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
         rnd = sq.convert("RGBA"); rnd.putalpha(mask.resize((px, px), Image.LANCZOS))
         rnd.save(d / "ic_launcher_round.png")
-    play = ROOT / "android" / "play"
-    play.mkdir(exist_ok=True)
+    play = ROOT / "store" / "play"
+    play.mkdir(parents=True, exist_ok=True)
     icon.resize((512, 512), Image.LANCZOS).save(play / "icon_512.png")
     print("done")
 

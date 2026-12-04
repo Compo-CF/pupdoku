@@ -1,0 +1,26 @@
+{
+  "_note": "Google Play catalogue for com.compofelice.pupdoku. Mirrors iOS com.centricfiber.pupdoku.* with snake_case ids. Keep in step with app/src/main/java/com/compofelice/pupdoku/store/Products.kt. Pushed by scripts/play/products.py (play-setup.yml).",
+  "products": [
+    {"android": "removeads", "ios": "removeads", "name": "Remove Ads", "desc": "Removes the banner and between-puzzle ads for good.", "price": "2.99"},
+    {"android": "starterpack", "ios": "starterpack", "name": "Starter Pack", "desc": "600 Bones, Remove Ads and the Midnight board theme.", "price": "1.99"},
+    {"android": "bones_80", "ios": "bones.80", "name": "80 Bones", "desc": "A handful of Bones for themes, passes and hints.", "price": "0.99"},
+    {"android": "bones_500", "ios": "bones.500", "name": "500 Bones", "desc": "A bag of Bones for themes, passes and hints.", "price": "4.99"},
+    {"android": "bones_1200", "ios": "bones.1200", "name": "1,200 Bones", "desc": "A crate of Bones for themes, passes and hints.", "price": "9.99"},
+    {"android": "bones_2800", "ios": "bones.2800", "name": "2,800 Bones", "desc": "A mountain of Bones for themes, passes and hints.", "price": "19.99"},
+    {"android": "hints_small", "ios": "hints_small", "name": "10 Hints", "desc": "10 hints that never expire.", "price": "0.99"},
+    {"android": "hints_large", "ios": "hints_large", "name": "50 Hints", "desc": "50 hints that never expire.", "price": "2.99"},
+    {"android": "eventpass_spooky2026", "ios": "eventpass.spooky2026", "name": "Spooky Pass 2026", "desc": "The Spooky board theme and witch-hat puppy costumes.", "price": "2.99"},
+    {"android": "eventpass_winter2026", "ios": "eventpass.winter2026", "name": "Winter Pass 2026", "desc": "The Winter board theme and Santa-hat puppy costumes.", "price": "2.99"},
+    {"android": "tip_small", "ios": "tip.small", "name": "Small Tip", "desc": "A small thank-you to the developer.", "price": "0.99"},
+    {"android": "tip_medium", "ios": "tip.medium", "name": "Medium Tip", "desc": "A medium thank-you to the developer.", "price": "2.99"},
+    {"android": "tip_large", "ios": "tip.large", "name": "Big Tip", "desc": "A big thank-you to the developer.", "price": "4.99"}
+  ],
+  "subscription": {
+    "android_product": "paradepass_monthly",
+    "ios": "paradepass.monthly",
+    "group": "Parade Pass",
+    "description": "Unlimited hints and no ads while subscribed.",
+    "perks": ["Unlimited hints", "No ads", "Every puzzle, every size", "Supports new puzzles"],
+    "plans": [{"android_base_plan": "monthly", "period": "ONE_MONTH", "price": "2.99"}]
+  }
+}
