@@ -19,7 +19,7 @@ import os, subprocess
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUTBASE = os.path.join(ROOT, "store", "screenshots")
 
-SIZES = {"6.9": (1320, 2868), "6.5": (1242, 2688)}
+SIZES = {"6.9": (1320, 2868), "6.5": (1242, 2688), "medium": (1206, 2622)}
 
 # --- palette (mirrors UI/Theme.swift) ---------------------------------------
 BG_TOP, BG_BOT = "FFF8EF", "FBE9D2"
@@ -340,10 +340,15 @@ def main():
                 f.write(html_wrap(svg))
             if browser:
                 png = os.path.join(out, f"{name}.png")
-                subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars",
+                # Isolated profile dir so headless never contends with the user's
+                # open Chrome profile (that lock would hang the launch).
+                udd = os.path.join(os.environ.get("TEMP", "."), "pupdoku_shot_profile")
+                subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                                "--no-first-run", "--no-default-browser-check",
+                                f"--user-data-dir={udd}",
                                 "--force-device-scale-factor=1", f"--window-size={W},{H}",
                                 f"--screenshot={png}", "file:///" + html_path.replace("\\", "/")],
-                               check=False, capture_output=True)
+                               check=False, capture_output=True, timeout=60)
                 print(("rendered " if os.path.exists(png) else "FAILED  ") + f"{label}/{name}.png")
             else:
                 print("wrote", f"{label}/{name}.svg (no browser for PNG)")
