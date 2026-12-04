@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Auto Backup carries progress to a new phone (the iOS app uses iCloud for the same job). -->
+<full-backup-content>
+    <include domain="file" path="pupdoku_state.json" />
+    <include domain="sharedpref" path="pupdoku_prefs.xml" />
+</full-backup-content>
