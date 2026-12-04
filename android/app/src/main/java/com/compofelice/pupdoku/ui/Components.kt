@@ -79,7 +79,7 @@ fun PupButton(
     Box(modifier.padding(bottom = depth)) {
         Box(Modifier.matchParentSize().offset(y = depth).clip(shape).background(base))
         Box(
-            Modifier.offset(y = drop).fillMaxWidth()
+            Modifier.offset(y = drop).fillMaxSize() // fills a fixed-height button; wraps content otherwise
                 .shadow(if (pressed) 1.dp else 4.dp, shape, clip = false)
                 .clip(shape).background(face)
                 .clickable(source, null, enabled = enabled, onClick = onClick),

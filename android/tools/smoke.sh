@@ -8,7 +8,7 @@ adb wait-for-device
 adb install -r "$APK" || exit 1
 adb logcat -c
 fail=0
-for screen in home game picker shop themes challenge; do
+for screen in home game picker shop themes challenge win; do
   adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/.MainActivity --es demo $screen > /dev/null
   sleep 6

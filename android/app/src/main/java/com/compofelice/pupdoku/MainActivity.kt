@@ -125,6 +125,12 @@ class MainActivity : ComponentActivity() {
         store.mutate { hasSeenOnboarding = true }
         when (demo) {
             "game" -> { store.startDemoGame(Difficulty.HARD, 20261204UL); nav.push(Screen.GAME) }
+            // Solved with hints: GameScreen records the win and moves on to the win screen.
+            "win" -> {
+                store.startDemoGame(Difficulty.EASY, 20261205UL)
+                store.session?.let { s -> repeat(s.n) { s.useHint() } }
+                nav.push(Screen.GAME)
+            }
             "shop" -> nav.push(Screen.SHOP)
             "themes" -> nav.push(Screen.THEMES)
             "picker" -> nav.push(Screen.PICKER)
