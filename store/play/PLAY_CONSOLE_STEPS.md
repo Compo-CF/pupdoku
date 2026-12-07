@@ -79,14 +79,13 @@ puzzle parity diff and an emulator smoke test. Everything after A4 runs from CI 
 - Every later build: `gh workflow run android.yml -R Compo-CF/pupdoku -f play_track=internal`
   (or `alpha` for the closed test once that track has had its first release, by hand like A3).
 
-## D. Android AdMob (5 min, AdMob Console)
-apps.admob.com > Apps > Add app > **Android**, "Is the app listed on a supported app store?" **No** (until
-production) > name `Pupdoku Android` > Add. Then Ad units: **Banner** `PD Android Banner` (adaptive),
-**Interstitial** `PD Android Interstitial`, **Rewarded** `PD Android Rewarded` (defaults). Send Claude the
-App ID (`ca-app-pub-1927040492403163~...`) and the 3 unit IDs (`/...`). Claude puts them in
-`android/gradle.properties` (`pupdoku.admob*`), rebuilds, uploads to internal. Also: Privacy & messaging >
-the EU (GDPR) message > add **Pupdoku Android** > Publish. Until then release builds use Google's test
-units (no revenue, no risk). After production: link the AdMob app to the Play listing.
+## D. Android AdMob (DONE 2026-12-07 by Claude; one step left after launch)
+AdMob app **Pupdoku Android** (not store-linked) = `ca-app-pub-1927040492403163~4769159569`; units Banner
+`/6114030825`, Interstitial `/7165764755`, Rewarded `/4539601411`. They are in `android/gradle.properties`
+(`pupdoku.admob*`); debug builds still use Google's test units. Privacy & messaging > European regulations
+has its own published message **Pupdoku Android GDPR** (Do not consent on in all countries).
+**Left for you:** once the Play listing is public, AdMob > Apps > Pupdoku Android > App settings > link it
+to the Play store listing (app-ads.txt on apps.compofelice.com already carries the shared pub line).
 
 ## E. Closed test, the gate to production (personal account: >= 12 opted-in testers, 14 straight days)
 1. Testing > **Closed testing** > use Alpha > Testers: **Email list** named `Pupdoku testers`
