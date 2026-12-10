@@ -1,12 +1,10 @@
 import SwiftUI
 
-/// v3.2 — Ported from Cosmica. Horizontal "More from After Hours Dev Studio"
-/// shelf for Pupdoku. Taps present `AppStoreProductSheet` so the user stays
-/// in Pupdoku.
-///
-/// Note: Cosmica's copy fires `ShopStats` impression/tap events. Pupdoku does
-/// not ship ShopStats (would require provisioning a CloudKit public `ShopDay`
-/// record type), so those calls are omitted here.
+/// v2 — Horizontal "More from After Hours Dev Studio" shelf. Shared template:
+/// app-promo/xpromo/swift/ (restyle fonts/colors per app; keep the behavior).
+/// Place it in a menu, settings or shop screen, never in the core loop. The featured
+/// game comes first with a FEATURED tag. Taps present `AppStoreProductSheet` with the
+/// campaign token, so the user stays in this app and ASC credits the shelf.
 struct StudioShelfView: View {
     @Environment(StudioShelfProvider.self) private var provider
 
@@ -32,7 +30,9 @@ struct StudioShelfView: View {
             Task { await provider.refresh() }
         }
         .sheet(item: $selectedGame) { game in
-            AppStoreProductSheet(appStoreID: game.appStoreID)
+            AppStoreProductSheet(appStoreID: game.appStoreID,
+                                 providerToken: provider.providerToken,
+                                 campaignToken: provider.campaignToken)
                 .ignoresSafeArea()
         }
     }
@@ -52,7 +52,18 @@ struct StudioShelfView: View {
             selectedGame = game
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                icon(game)
+                HStack(alignment: .top) {
+                    icon(game)
+                    Spacer(minLength: 0)
+                    if game.isFeatured {
+                        Text("FEATURED")
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .background(.yellow, in: Capsule())
+                            .foregroundStyle(.black)
+                    }
+                }
                 Text(game.name)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)

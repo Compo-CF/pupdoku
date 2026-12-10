@@ -1,16 +1,12 @@
 import Foundation
 
-/// v3.2 — Ported from Cosmica. One game listed in the "More from After Hours
-/// Dev Studio" shelf.
+/// v2 — One game in the "More from After Hours Dev Studio" shelf.
+/// Shared template: app-promo/xpromo/swift/ (copy all four files; change nothing but styling).
 ///
-/// The authoritative catalog lives at
-/// https://compo-cf.github.io/cosmica/studio-games.json (shared with every app
-/// in the portfolio; each app's `StudioShelfProvider` filters out its own
-/// `selfID`). A bundled copy ships in `Resources/studio-games.json` so the
-/// first launch (and any launch without network) still has data.
-///
-/// Every optional field uses `decodeIfPresent` so adding new fields on the
-/// server never breaks older binaries.
+/// The catalog is https://afterhoursdevstudio.com/promo.json, built by
+/// app-promo/brand/build_linkpage.py from config/apps.json (live games only, featured first).
+/// A bundled copy ships as `promo.json` so first launch and offline launches still have data.
+/// Every optional field uses `decodeIfPresent`, so new server fields never break older binaries.
 struct StudioGame: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let appStoreID: String
@@ -18,13 +14,13 @@ struct StudioGame: Codable, Identifiable, Hashable, Sendable {
     let tagline: String
     let iconURL: URL
     var sortWeight: Int?
-    var audienceTags: [String]?
+    var featured: Bool?
     var hiddenFromApps: [String]?
-    var featuredUntil: Date?
+
+    var isFeatured: Bool { featured ?? false }
 
     enum CodingKeys: String, CodingKey {
-        case id, appStoreID, name, tagline, iconURL
-        case sortWeight, audienceTags, hiddenFromApps, featuredUntil
+        case id, appStoreID, name, tagline, iconURL, sortWeight, featured, hiddenFromApps
     }
 
     init(from decoder: Decoder) throws {
@@ -34,29 +30,27 @@ struct StudioGame: Codable, Identifiable, Hashable, Sendable {
         name           = try c.decode(String.self, forKey: .name)
         tagline        = try c.decode(String.self, forKey: .tagline)
         iconURL        = try c.decode(URL.self,    forKey: .iconURL)
-        sortWeight     = try c.decodeIfPresent(Int.self,       forKey: .sortWeight)
-        audienceTags   = try c.decodeIfPresent([String].self,  forKey: .audienceTags)
-        hiddenFromApps = try c.decodeIfPresent([String].self,  forKey: .hiddenFromApps)
-        featuredUntil  = try c.decodeIfPresent(Date.self,      forKey: .featuredUntil)
+        sortWeight     = try c.decodeIfPresent(Int.self,      forKey: .sortWeight)
+        featured       = try c.decodeIfPresent(Bool.self,     forKey: .featured)
+        hiddenFromApps = try c.decodeIfPresent([String].self, forKey: .hiddenFromApps)
     }
 
     init(id: String, appStoreID: String, name: String, tagline: String, iconURL: URL,
-         sortWeight: Int? = nil, audienceTags: [String]? = nil,
-         hiddenFromApps: [String]? = nil, featuredUntil: Date? = nil) {
+         sortWeight: Int? = nil, featured: Bool? = nil, hiddenFromApps: [String]? = nil) {
         self.id = id
         self.appStoreID = appStoreID
         self.name = name
         self.tagline = tagline
         self.iconURL = iconURL
         self.sortWeight = sortWeight
-        self.audienceTags = audienceTags
+        self.featured = featured
         self.hiddenFromApps = hiddenFromApps
-        self.featuredUntil = featuredUntil
     }
 }
 
 struct StudioCatalog: Codable, Sendable {
     let version: Int
-    let updated: String?
     let games: [StudioGame]
+    var providerToken: String?
+    var campaignPrefix: String?
 }
